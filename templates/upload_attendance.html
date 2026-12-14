@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Classroom Photo</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #172033;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: #fff;
+            padding: 36px;
+            border-radius: 16px;
+            box-shadow: 0 8px 28px rgba(20, 35, 60, 0.10);
+        }
+        .top-link {
+            display: inline-block;
+            margin-bottom: 24px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        h1 { margin: 0 0 10px; font-size: 28px; }
+        .intro { color: #64748b; line-height: 1.6; margin: 0 0 28px; }
+        .upload-area {
+            border: 2px dashed #b8c7dc;
+            background: #f8fbff;
+            border-radius: 12px;
+            padding: 28px 20px;
+            text-align: center;
+        }
+        .upload-area label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+        input[type="file"] {
+            display: block;
+            width: 100%;
+            max-width: 420px;
+            margin: 0 auto;
+            padding: 12px;
+            background: #fff;
+            border: 1px solid #d5deea;
+            border-radius: 8px;
+        }
+        .hint { color: #64748b; font-size: 13px; margin: 12px 0 0; }
+        .message {
+            margin: 0 0 20px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            color: #9a3412;
+            line-height: 1.5;
+        }
+        button {
+            width: 100%;
+            margin-top: 22px;
+            border: 0;
+            border-radius: 9px;
+            padding: 14px 20px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        button:hover { background: #1d4ed8; }
+        button:disabled { opacity: .6; cursor: not-allowed; }
+        .note {
+            margin-top: 22px;
+            padding: 14px;
+            border-radius: 9px;
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        @media (max-width: 520px) {
+            .container { padding: 24px 18px; }
+            h1 { font-size: 23px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <a class="top-link" href="{{ url_for('teacher_dashboard') }}">&#8592; Back to Teacher Dashboard</a>
+        <h1>Upload Classroom Photo</h1>
+        <p class="intro">Select a clear classroom photograph. The system will compare detected faces with registered student face data and prepare the attendance result.</p>
+
+        {% if message %}
+            <div class="message">{{ message }}</div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('upload_attendance') }}" enctype="multipart/form-data">
+            <div class="upload-area">
+                <label for="photo">Choose classroom photograph</label>
+                <input
+                    type="file"
+                    id="photo"
+                    name="photo"
+                    accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                    required
+                >
+                <p class="hint">Supported formats: JPG, JPEG, PNG</p>
+            </div>
+            <button type="submit" id="submitButton">Upload Photo &amp; Mark Attendance</button>
+        </form>
+
+        <div class="note">
+            <strong>Before uploading:</strong> Use a clear, well-lit classroom photo where students' faces are visible. Attendance is recorded for the current date and session determined by the system.
+        </div>
+    </main>
+    <script>
+        const form = document.querySelector("form");
+        const button = document.getElementById("submitButton");
+        form.addEventListener("submit", function () {
+            button.disabled = true;
+            button.textContent = "Processing photo... Please wait";
+        });
+    </script>
+</body>
+</html>

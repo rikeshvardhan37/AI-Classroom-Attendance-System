@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Student Management | Classroom AI{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+  <aside class="sidebar">
+    <div class="side-label">Workspace</div>
+    <a class="side-link" href="{{ url_for('admin_dashboard') }}"><span>▦</span> Overview</a>
+    <a class="side-link active" href="{{ url_for('students') }}"><span>♙</span> Students</a>
+    <a class="side-link" href="{{ url_for('report') }}"><span>▤</span> Attendance reports</a>
+    <div class="side-label">Administration</div>
+    <span class="side-link"><span>♧</span> Teacher management</span>
+    <span class="side-link"><span>◎</span> Face data management</span>
+  </aside>
+  <main class="dash-main">
+    <div class="dash-head">
+      <div><div class="eyebrow">ADMINISTRATOR WORKSPACE</div><h1>Student management</h1><p class="muted">View and maintain registered student profiles.</p></div>
+      <a class="btn" href="{{ url_for('add_student') }}">＋ Add student</a>
+    </div>
+    <form method="GET" class="student-filters">
+      <input type="search" name="q" value="{{ search }}" placeholder="Search by student ID or name">
+      <select name="department"><option value="">All departments</option>{% for item in departments %}<option value="{{ item }}" {% if selected_department == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select>
+      <select name="section"><option value="">All sections</option>{% for item in sections %}<option value="{{ item }}" {% if selected_section == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select>
+      <button class="btn" type="submit">Search</button>
+      <a class="btn btn-secondary" href="{{ url_for('students') }}">Clear</a>
+    </form>
+    <div class="student-table-wrap">
+      <div class="table-heading"><strong>Registered students</strong><span>{{ students|length }} shown</span></div>
+      {% if students %}
+      <table class="student-table">
+        <thead><tr><th>Student</th><th>Student ID</th><th>Department</th><th>Section</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for student in students %}
+          <tr>
+            <td><div class="student-identity">
+              {% if student['photo_url'] %}<img class="student-avatar" src="{{ student['photo_url'] }}" alt="Student photo">{% else %}<span class="student-avatar avatar-empty">{{ student['name'][:1]|upper }}</span>{% endif %}
+              <strong>{{ student['name'] }}</strong>
+            </div></td>
+            <td>{{ student['student_id'] }}</td><td>{{ student['department'] }}</td><td>{{ student['section'] }}</td>
+            <td><div class="action-group"><a class="btn btn-small btn-secondary" href="{{ url_for('edit_student', student_id=student['student_id']) }}">Edit</a>
+              <form method="POST" action="{{ url_for('delete_student', student_id=student['student_id']) }}" onsubmit="return confirm('Delete this student and all their attendance history? This cannot be undone.');"><button class="btn btn-small btn-danger" type="submit">Delete</button></form>
+            </div></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<div class="empty-state"><div class="empty-icon">♙</div><h3>No students found</h3><p>Try changing your search filters or add a new student.</p><a class="btn" href="{{ url_for('add_student') }}">Add first student</a></div>{% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}

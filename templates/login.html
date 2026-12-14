@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}{{ page_title }} | Classroom AI{% endblock %}
+{% block content %}
+<main class="page"><section class="auth-wrap"><div class="auth-card">
+  <div class="eyebrow">{{ 'ADMINISTRATOR PORTAL' if portal_role == 'admin' else 'TEACHER PORTAL' }}</div>
+  <h1>{{ page_title }}</h1><p class="muted">Sign in with the account credentials provided to you.</p>
+  <form method="post" autocomplete="on">
+    <div class="field"><label for="username">Username</label><input id="username" name="username" type="text" autocomplete="username" required autofocus></div>
+    <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+    <button class="btn btn-block" type="submit">Sign in securely →</button>
+  </form>
+  <div class="auth-foot"><a href="{{ url_for('home') }}">← Back to portal selection</a></div>
+</div></section></main>
+{% endblock %}

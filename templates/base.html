@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Classroom Attendance{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">✦</span><span>Classroom AI<small>ATTENDANCE MANAGEMENT</small></span></a>
+  {% if session.get('role') %}<a class="top-link" href="{{ url_for('logout') }}">Sign out ↗</a>{% else %}<span class="top-link">Secure attendance workspace</span>{% endif %}
+</header>
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div style="max-width:900px;margin:18px auto 0;padding:0 20px">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+{% block content %}{% endblock %}
+</body>
+</html>

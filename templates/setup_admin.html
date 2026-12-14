@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Initial Admin Setup | Classroom AI{% endblock %}
+{% block content %}
+<main class="page"><section class="auth-wrap"><div class="auth-card">
+  <div class="eyebrow">ONE-TIME INITIAL SETUP</div><h1>Create administrator</h1>
+  <p class="muted">Create the first administrator account for this installation. This setup page closes automatically after the account is created.</p>
+  <form method="post">
+    <div class="field"><label for="full_name">Full name</label><input id="full_name" name="full_name" required></div>
+    <div class="field"><label for="username">Username</label><input id="username" name="username" autocomplete="username" required></div>
+    <div class="field"><label for="password">Password (at least 10 characters)</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="10" required></div>
+    <div class="field"><label for="confirm_password">Confirm password</label><input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" minlength="10" required></div>
+    <button class="btn btn-block" type="submit">Create admin account</button>
+  </form>
+  <div class="auth-foot"><a href="{{ url_for('home') }}">← Back to home</a></div>
+</div></section></main>
+{% endblock %}

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance Analytics | Classroom AI</title>
+<style>
+:root{--bg:#f4f7fc;--card:#fff;--ink:#172033;--muted:#68758a;--line:#e5eaf2;--blue:#2563eb;--navy:#14213d;--green:#0f9d78;--red:#dc5252;--shadow:0 8px 26px rgba(22,42,75,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif}.shell{max-width:1240px;margin:auto;padding:30px 24px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:26px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.7px;color:var(--blue)}h1{margin:7px 0 5px;font-size:30px}.sub{margin:0;color:var(--muted);font-size:14px}.actions{display:flex;gap:10px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 15px;border-radius:9px;text-decoration:none;font-size:13px;font-weight:700;background:var(--blue);color:#fff;border:0;cursor:pointer}.btn.secondary{background:#e9efff;color:#244a9b}.filters,.panel,.stat{background:var(--card);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}.filters{padding:17px 19px;margin-bottom:20px;display:flex;align-items:end;gap:14px;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:12px;font-weight:700;color:#536176}.field input{border:1px solid #d7dfeb;border-radius:8px;padding:10px 11px;font:inherit;color:var(--ink)}.filters .btn{min-width:100px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:20px}.stat{padding:19px}.stat-label{font-size:12px;color:var(--muted);font-weight:700}.stat-value{font-size:30px;font-weight:800;letter-spacing:-.8px;margin:9px 0 4px}.stat-note{font-size:11px;color:var(--muted)}.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin-bottom:18px}.panel{padding:20px;min-width:0}.panel h2{font-size:16px;margin:0 0 5px}.panel .hint{font-size:12px;color:var(--muted);margin:0 0 18px}.chart-wrap{height:250px;position:relative}.chart-wrap canvas{width:100%;height:100%;display:block}.bar-list{display:flex;flex-direction:column;gap:15px}.bar-row{display:grid;grid-template-columns:minmax(90px,1fr) 2fr 48px;gap:10px;align-items:center;font-size:12px}.bar-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#475569}.bar-track{height:9px;border-radius:20px;background:#edf1f7;overflow:hidden}.bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#2563eb,#55a0ff)}.bar-rate{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:12px}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}td strong{font-size:12px}.pill{display:inline-block;padding:5px 8px;border-radius:20px;font-size:11px;font-weight:800;background:#fff0f0;color:#b83232}.empty{padding:28px 10px;text-align:center;color:var(--muted);font-size:13px}.small-note{font-size:11px;color:var(--muted);margin-top:12px;line-height:1.5}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.section-head h2{margin:0}.tag{font-size:11px;font-weight:800;color:#9d3434;background:#fff0f0;border-radius:20px;padding:6px 9px}
+@media(max-width:850px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}}
+@media(max-width:520px){.shell{padding:22px 14px}.stats{gap:10px}.stat{padding:14px}.stat-value{font-size:25px}h1{font-size:25px}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="top">
+    <div><div class="eyebrow">CLASSROOM AI · ADMINISTRATOR</div><h1>Attendance Analytics</h1><p class="sub">Understand attendance patterns across recorded classroom sessions.</p></div>
+    <div class="actions"><a class="btn secondary" href="{{ url_for('admin_dashboard') }}">← Dashboard</a><a class="btn secondary" href="{{ url_for('report') }}">Daily report</a></div>
+  </header>
+
+  <form class="filters" method="get" action="{{ url_for('attendance_analytics') }}">
+    <div class="field"><label for="start_date">From date</label><input id="start_date" type="date" name="start_date" value="{{ start_date }}" required></div>
+    <div class="field"><label for="end_date">To date</label><input id="end_date" type="date" name="end_date" value="{{ end_date }}" required></div>
+    <button class="btn" type="submit">Apply filter</button>
+  </form>
+
+  <section class="stats">
+    <article class="stat"><div class="stat-label">Registered students</div><div class="stat-value">{{ total_students }}</div><div class="stat-note">Current student records</div></article>
+    <article class="stat"><div class="stat-label">Recorded sessions</div><div class="stat-value">{{ total_sessions }}</div><div class="stat-note">Student-session records in this range</div></article>
+    <article class="stat"><div class="stat-label">Overall attendance</div><div class="stat-value">{{ overall_rate }}%</div><div class="stat-note">{{ present_sessions }} present records out of {{ total_sessions }}</div></article>
+    <article class="stat"><div class="stat-label">Below 75% attendance</div><div class="stat-value">{{ low_attendance_count }}</div><div class="stat-note">Students with recorded sessions only</div></article>
+  </section>
+
+  <section class="grid">
+    <article class="panel"><h2>Attendance trend</h2><p class="hint">Daily attendance percentage for dates with saved attendance records.</p><div class="chart-wrap"><canvas id="trendChart" aria-label="Daily attendance trend chart"></canvas></div><div id="trendEmpty" class="empty" hidden>No attendance records found for this date range.</div></article>
+    <article class="panel"><h2>Department comparison</h2><p class="hint">Attendance percentage by department.</p><div id="departmentBars" class="bar-list"></div><div id="departmentEmpty" class="empty" hidden>No department attendance records found.</div></article>
+  </section>
+
+  <section class="panel" style="margin-bottom:18px">
+    <div class="section-head"><h2>Students below 75%</h2><span class="tag">Needs attention</span></div>
+    {% if low_attendance %}
+    <div class="table-wrap"><table><thead><tr><th>Student ID</th><th>Student name</th><th>Department</th><th>Present sessions</th><th>Attendance</th></tr></thead><tbody>
+      {% for student in low_attendance %}<tr><td>{{ student.student_id }}</td><td><strong>{{ student.name }}</strong></td><td>{{ student.department }}</td><td>{{ student.present }} / {{ student.total }}</td><td><span class="pill">{{ student.rate }}%</span></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}<div class="empty">No students below 75% in this date range, or no attendance has been recorded yet.</div>{% endif %}
+    <p class="small-note">Attendance percentage is calculated from sessions actually saved in the system. A session with no uploaded classroom photo is not counted as present or absent.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Student attendance summary</h2><p class="hint">All registered students for the selected date range.</p>
+    <div class="table-wrap"><table><thead><tr><th>Student ID</th><th>Student name</th><th>Department</th><th>Present sessions</th><th>Recorded sessions</th><th>Attendance</th></tr></thead><tbody>
+      {% for student in student_data %}<tr><td>{{ student.student_id }}</td><td><strong>{{ student.name }}</strong></td><td>{{ student.department }}</td><td>{{ student.present }}</td><td>{{ student.total }}</td><td>{% if student.rate is not none %}{{ student.rate }}%{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="6" class="empty">No students registered yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+</main>
+<script>
+const trendData = {{ trend_data|tojson }};
+const departmentData = {{ department_data|tojson }};
+const canvas = document.getElementById('trendChart');
+const trendEmpty = document.getElementById('trendEmpty');
+function drawTrend(){
+  const rect=canvas.getBoundingClientRect(); const dpr=window.devicePixelRatio||1;
+  canvas.width=Math.max(1,rect.width*dpr); canvas.height=Math.max(1,rect.height*dpr);
+  const ctx=canvas.getContext('2d'); ctx.scale(dpr,dpr);
+  const w=rect.width,h=rect.height;
+  if(!trendData.length){canvas.hidden=true;trendEmpty.hidden=false;return;}
+  canvas.hidden=false;trendEmpty.hidden=true;
+  const left=38,right=12,top=12,bottom=35,plotW=w-left-right,plotH=h-top-bottom;
+  ctx.font='11px Arial';ctx.fillStyle='#7a8799';ctx.strokeStyle='#e8edf4';ctx.lineWidth=1;
+  [0,25,50,75,100].forEach(v=>{const y=top+plotH-(v/100)*plotH;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillText(v+'%',3,y+4);});
+  const pts=trendData.map((d,i)=>({x:left+(trendData.length===1?plotW/2:(i/(trendData.length-1))*plotW),y:top+plotH-(d.rate/100)*plotH,d}));
+  if(pts.length){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle='#2563eb';ctx.lineWidth=3;ctx.stroke();pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fillStyle='#2563eb';ctx.fill();});}
+  const step=Math.max(1,Math.ceil(trendData.length/6));trendData.forEach((d,i)=>{if(i%step===0||i===trendData.length-1){const x=pts[i].x;ctx.fillStyle='#7a8799';ctx.textAlign='center';ctx.fillText(d.date.slice(5),x,h-10);}});
+}
+const bars=document.getElementById('departmentBars');
+if(!departmentData.length){document.getElementById('departmentEmpty').hidden=false;}else{
+ departmentData.forEach(d=>{const row=document.createElement('div');row.className='bar-row';const name=document.createElement('div');name.className='bar-name';name.textContent=d.department;name.title=d.department;const track=document.createElement('div');track.className='bar-track';const fill=document.createElement('div');fill.className='bar-fill';fill.style.width=Math.max(0,Math.min(100,d.rate))+'%';track.appendChild(fill);const rate=document.createElement('div');rate.className='bar-rate';rate.textContent=d.rate+'%';row.append(name,track,rate);bars.appendChild(row);});
+}
+window.addEventListener('resize',drawTrend);drawTrend();
+</script>
+</body>
+</html>

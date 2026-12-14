@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Classroom Attendance System</title>
+
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        body {
+
+            margin: 0;
+
+            font-family: Arial, sans-serif;
+
+            background: #f4f6f8;
+
+            min-height: 100vh;
+
+            padding: 40px;
+
+        }
+
+
+        .container {
+
+            max-width: 1000px;
+
+            margin: auto;
+
+        }
+
+
+        h1 {
+
+            text-align: center;
+
+            margin-bottom: 10px;
+
+        }
+
+
+        .subtitle {
+
+            text-align: center;
+
+            color: #666;
+
+            margin-bottom: 35px;
+
+        }
+
+
+        .cards {
+
+            display: grid;
+
+            grid-template-columns: repeat(5, 1fr);
+
+            gap: 15px;
+
+        }
+
+
+        .card {
+
+            background: white;
+
+            padding: 22px;
+
+            border-radius: 10px;
+
+            text-align: center;
+
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+
+        }
+
+
+        .card h2 {
+
+            margin: 0;
+
+            font-size: 30px;
+
+        }
+
+
+        .card p {
+
+            margin-top: 8px;
+
+            color: #555;
+
+        }
+
+
+        .upload-box {
+
+            background: white;
+
+            margin-top: 35px;
+
+            padding: 30px;
+
+            border-radius: 12px;
+
+            text-align: center;
+
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+
+        }
+
+
+        .upload-box h2 {
+
+            margin-top: 0;
+
+        }
+
+
+        input[type="file"] {
+
+            margin: 20px 0;
+
+            padding: 10px;
+
+        }
+
+
+        button {
+
+            display: block;
+
+            width: 300px;
+
+            max-width: 100%;
+
+            margin: auto;
+
+            padding: 14px;
+
+            border: none;
+
+            border-radius: 7px;
+
+            background: #2563eb;
+
+            color: white;
+
+            font-size: 16px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+        }
+
+
+        button:hover {
+
+            background: #1d4ed8;
+
+        }
+
+
+        /* REPORT BUTTON */
+
+        .report-button {
+
+            display: inline-block;
+
+            width: 300px;
+
+            max-width: 100%;
+
+            padding: 14px;
+
+            border-radius: 7px;
+
+            background: #2563eb;
+
+            color: white;
+
+            font-size: 16px;
+
+            font-weight: bold;
+
+            text-decoration: none;
+
+        }
+
+
+        .report-button:hover {
+
+            background: #1d4ed8;
+
+        }
+
+
+        @media (max-width: 800px) {
+
+            .cards {
+
+                grid-template-columns: repeat(2, 1fr);
+
+            }
+
+        }
+
+
+        @media (max-width: 500px) {
+
+            body {
+
+                padding: 20px;
+
+            }
+
+
+            .cards {
+
+                grid-template-columns: 1fr;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+    <h1>
+        Classroom Attendance System
+    </h1>
+
+
+    <div class="subtitle">
+
+        AI-Based Photo Attendance
+
+    </div>
+
+
+
+    <!-- DASHBOARD -->
+
+    <div class="cards">
+
+
+        <div class="card">
+
+            <h2>
+                {{ total_students }}
+            </h2>
+
+            <p>
+                Total Students
+            </p>
+
+        </div>
+
+
+
+        <div class="card">
+
+            <h2>
+                {{ morning_present }}
+            </h2>
+
+            <p>
+                Morning Present
+            </p>
+
+        </div>
+
+
+
+        <div class="card">
+
+            <h2>
+                {{ morning_absent }}
+            </h2>
+
+            <p>
+                Morning Absent
+            </p>
+
+        </div>
+
+
+
+        <div class="card">
+
+            <h2>
+                {{ afternoon_present }}
+            </h2>
+
+            <p>
+                Afternoon Present
+            </p>
+
+        </div>
+
+
+
+        <div class="card">
+
+            <h2>
+                {{ afternoon_absent }}
+            </h2>
+
+            <p>
+                Afternoon Absent
+            </p>
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- CLASSROOM PHOTO UPLOAD -->
+
+    <div class="upload-box">
+
+
+        <h2>
+            Take Attendance
+        </h2>
+
+
+        <p>
+
+            Upload the classroom photo and click Submit.
+
+            The AI will automatically recognize students
+
+            and update attendance.
+
+        </p>
+
+
+
+        <form
+
+            action="/upload-attendance"
+
+            method="POST"
+
+            enctype="multipart/form-data"
+
+        >
+
+
+            <input
+
+                type="file"
+
+                name="photo"
+
+                accept=".jpg,.jpeg,.png"
+
+                required
+
+            >
+
+
+
+            <button type="submit">
+
+                Submit Classroom Photo
+
+            </button>
+
+
+        </form>
+
+
+    </div>
+
+
+
+    <!-- ATTENDANCE REPORT -->
+
+    <div class="upload-box">
+
+
+        <h2>
+            Attendance Report
+        </h2>
+
+
+        <p>
+
+            View the complete morning and afternoon
+
+            attendance report.
+
+        </p>
+
+
+        <a
+
+            href="/report"
+
+            class="report-button"
+
+        >
+
+            View Attendance Report
+
+        </a>
+
+
+    </div>
+
+
+</div>
+
+
+</body>
+
+</html>

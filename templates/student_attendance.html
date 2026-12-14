@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Student Attendance | Classroom AI{% endblock %}
+{% block content %}
+<style>
+.att-shell{max-width:1120px;margin:30px auto;padding:0 22px 45px;color:#172033}.att-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}.att-head h1{margin:5px 0;font-size:29px}.att-muted{color:#68758a;font-size:13px}.att-card{background:#fff;border:1px solid #e5eaf2;border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:0 8px 26px rgba(22,42,75,.06)}.att-form{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.att-field{display:flex;flex-direction:column;gap:6px}.att-field label{font-size:12px;font-weight:700;color:#536176}.att-field input{padding:11px;border:1px solid #d7dfeb;border-radius:8px;font:inherit}.att-btn{border:0;border-radius:8px;background:#2563eb;color:white;padding:11px 16px;font-weight:700;text-decoration:none;cursor:pointer}.att-btn.alt{background:#e9efff;color:#244a9b}.att-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.att-stat{background:#f7f9fd;border:1px solid #e8edf5;padding:15px;border-radius:10px}.att-stat small{display:block;color:#68758a;font-size:12px}.att-stat strong{display:block;font-size:25px;margin-top:6px}.att-table{width:100%;border-collapse:collapse;min-width:620px}.att-table th,.att-table td{text-align:left;padding:12px 10px;border-bottom:1px solid #e5eaf2;font-size:13px}.att-table th{font-size:11px;color:#68758a;text-transform:uppercase}.att-table-wrap{overflow-x:auto}.att-pill{font-weight:700;color:#087a57}.att-pill.absent{color:#bd3434}.att-empty{padding:24px;text-align:center;color:#68758a}@media(max-width:650px){.att-grid{grid-template-columns:repeat(2,1fr)}.att-shell{padding:0 14px}}
+</style>
+<div class="att-shell">
+  <header class="att-head"><div><div class="att-muted">CLASSROOM AI · ADMINISTRATOR</div><h1>Individual Student Attendance</h1><p class="att-muted">Find a student and review their saved attendance history.</p></div><a class="att-btn alt" href="{{ url_for('admin_dashboard') }}">← Dashboard</a></header>
+  <section class="att-card">
+    <form class="att-form" method="get" action="{{ url_for('student_attendance_search') }}">
+      <div class="att-field" style="flex:1;min-width:220px"><label for="q">Student name or ID</label><input id="q" name="q" value="{{ query }}" placeholder="Enter student name or ID" required></div>
+      <div class="att-field"><label for="start_date">From date</label><input id="start_date" type="date" name="start_date" value="{{ start_date }}"></div>
+      <div class="att-field"><label for="end_date">To date</label><input id="end_date" type="date" name="end_date" value="{{ end_date }}"></div>
+      <button class="att-btn" type="submit">Search</button>
+    </form>
+  </section>
+  {% if query and matches and not record %}
+  <section class="att-card"><h2>Matching students</h2><div class="att-table-wrap"><table class="att-table"><thead><tr><th>Student ID</th><th>Name</th><th>Department</th><th>Action</th></tr></thead><tbody>{% for student in matches %}<tr><td>{{ student.student_id }}</td><td>{{ student.name }}</td><td>{{ student.department }}</td><td><a class="att-btn" href="{{ url_for('student_attendance_search', student_id=student.student_id, q=query, start_date=start_date, end_date=end_date) }}">View record</a></td></tr>{% endfor %}</tbody></table></div></section>
+  {% elif query and not matches and not record %}<section class="att-card att-empty">No student found. Check the name or ID and try again.</section>{% endif %}
+  {% if record %}
+  <section class="att-card"><h2>{{ record.name }}</h2><p class="att-muted">Student ID: {{ record.student_id }} · Department: {{ record.department }}{% if record.section %} · Section: {{ record.section }}{% endif %}</p>
+    <div class="att-grid"><div class="att-stat"><small>Recorded sessions</small><strong>{{ total }}</strong></div><div class="att-stat"><small>Present</small><strong>{{ present }}</strong></div><div class="att-stat"><small>Absent</small><strong>{{ absent }}</strong></div><div class="att-stat"><small>Attendance</small><strong>{% if rate is not none %}{{ rate }}%{% else %}—{% endif %}</strong></div></div>
+  </section>
+  <section class="att-card"><h2>Date-wise attendance history</h2><div class="att-table-wrap"><table class="att-table"><thead><tr><th>Date</th><th>Time</th><th>Session</th><th>Status</th></tr></thead><tbody>{% for item in history %}<tr><td>{{ item.date }}</td><td>{{ item.time }}</td><td>{{ item.session|title }}</td><td class="att-pill {% if item.status != 'Present' %}absent{% endif %}">{{ item.status }}</td></tr>{% else %}<tr><td colspan="4" class="att-empty">No attendance records for this student in the selected date range.</td></tr>{% endfor %}</tbody></table></div></section>
+  {% elif not query %}<section class="att-card att-empty">Search using a student's name or ID to view their individual attendance record.</section>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Teacher Management | Classroom AI{% endblock %}
+{% block content %}
+<style>
+.teacher-page{max-width:1180px;margin:0 auto;padding:34px 28px 60px;color:#172033}
+.teacher-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:28px}
+.teacher-eyebrow{font-size:13px;font-weight:700;letter-spacing:2px;color:#3977e8;margin-bottom:10px}
+.teacher-head h1{font-size:34px;line-height:1.2;margin:0 0 12px;font-weight:750}
+.teacher-muted{color:#7c879b;font-size:16px;margin:0}
+.teacher-card{background:#fff;border:1px solid #e5eaf2;border-radius:18px;padding:28px;margin-bottom:30px;box-shadow:0 4px 18px rgba(20,35,60,.04)}
+.teacher-card h2{font-size:21px;margin:0 0 22px}
+.teacher-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 22px}
+.teacher-field{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:650;color:#344054}
+.teacher-field input{width:100%;box-sizing:border-box;height:46px;border:1px solid #d6deea;border-radius:9px;padding:0 13px;font:inherit;font-weight:400;color:#172033;background:#fff;outline:none}
+.teacher-field input:focus{border-color:#3977e8;box-shadow:0 0 0 3px rgba(57,119,232,.12)}
+.teacher-actions{display:flex;gap:10px;align-items:center;margin-top:22px}
+.teacher-btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:9px;padding:12px 18px;background:#3977e8;color:#fff;text-decoration:none;font-weight:700;font-size:14px;cursor:pointer}
+.teacher-btn.secondary{background:#edf1f7;color:#344054}
+.teacher-btn.danger{background:#fff0f0;color:#b42318}
+.teacher-table-wrap{overflow-x:auto;background:#fff;border:1px solid #e5eaf2;border-radius:16px}
+.teacher-table{width:100%;border-collapse:collapse;min-width:700px}
+.teacher-table th,.teacher-table td{padding:15px 17px;text-align:left;border-bottom:1px solid #edf0f5;font-size:14px}
+.teacher-table th{background:#f8faff;color:#667085;font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+.teacher-table tr:last-child td{border-bottom:0}
+.teacher-row-actions{display:flex;gap:8px;flex-wrap:wrap}
+.teacher-status{font-weight:650;color:#16834a}
+.teacher-status.inactive{color:#b54708}
+@media(max-width:700px){.teacher-page{padding:22px 15px}.teacher-head{display:block}.teacher-head .teacher-btn{margin-top:18px}.teacher-form{grid-template-columns:1fr}.teacher-head h1{font-size:28px}}
+</style>
+<div class="teacher-page">
+  <header class="teacher-head">
+    <div><div class="teacher-eyebrow">ADMINISTRATION</div><h1>Teacher management</h1>
+    <p class="teacher-muted">Create teacher accounts and assign each teacher to a department.</p></div>
+    <a class="teacher-btn secondary" href="{{ url_for('admin_dashboard') }}">Back to dashboard</a>
+  </header>
+  <section class="teacher-card">
+    <h2>Create teacher account</h2>
+    <form method="POST" action="{{ url_for('teacher_management') }}">
+      <div class="teacher-form">
+        <label class="teacher-field">Full name<input type="text" name="full_name" placeholder="Enter teacher's full name" required></label>
+        <label class="teacher-field">Username / email<input type="text" name="username" placeholder="Enter username or email" required></label>
+        <label class="teacher-field">Department<input type="text" name="department" placeholder="e.g. Computer Science" required></label>
+        <label class="teacher-field">Password (minimum 10 characters)<input type="password" name="password" minlength="10" placeholder="Create a password" required></label>
+        <label class="teacher-field">Confirm password<input type="password" name="confirm_password" minlength="10" placeholder="Re-enter password" required></label>
+      </div>
+      <div class="teacher-actions"><button class="teacher-btn" type="submit">Create teacher</button></div>
+    </form>
+  </section>
+  <h2 style="font-size:22px;margin:0 0 16px">Teacher accounts</h2>
+  {% if teachers %}
+  <div class="teacher-table-wrap"><table class="teacher-table">
+    <thead><tr><th>Name</th><th>Username</th><th>Department</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>{% for teacher in teachers %}<tr>
+      <td>{{ teacher.full_name }}</td><td>{{ teacher.username }}</td><td>{{ teacher.department }}</td>
+      <td><span class="teacher-status {{ 'inactive' if not teacher.is_active else '' }}">{{ 'Active' if teacher.is_active else 'Inactive' }}</span></td>
+      <td><div class="teacher-row-actions">
+        <a class="teacher-btn secondary" href="{{ url_for('edit_teacher', teacher_id=teacher.id) }}">Edit</a>
+        <form method="POST" action="{{ url_for('toggle_teacher_status', teacher_id=teacher.id) }}"><button class="teacher-btn secondary" type="submit">{{ 'Deactivate' if teacher.is_active else 'Activate' }}</button></form>
+        <form method="POST" action="{{ url_for('delete_teacher', teacher_id=teacher.id) }}" onsubmit="return confirm('Delete this teacher account?')"><button class="teacher-btn danger" type="submit">Delete</button></form>
+      </div></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="teacher-muted">No teacher accounts have been created yet.</p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Teacher Dashboard | Classroom AI{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+  <aside class="sidebar"><div class="side-label">Teacher workspace</div><a class="side-link active" href="{{ url_for('teacher_dashboard') }}"><span>▦</span> Overview</a><a class="side-link" href="{{ url_for('upload_attendance') }}"><span>▧</span> Take attendance</a><a class="side-link" href="{{ url_for('report') }}"><span>▤</span> Attendance reports</a></aside>
+  <main class="dash-main"><div class="eyebrow">TEACHER WORKSPACE</div><h1 style="font:800 28px Manrope,sans-serif;margin:7px 0">Welcome, {{ session.get('full_name', 'Teacher') }}</h1><p class="muted">Upload a classroom photograph to begin attendance processing.</p>
+    <section class="teacher-panel"><div class="module-icon">▧</div><h2 class="section-title" style="margin:12px 0 6px">Classroom attendance</h2><p class="muted">Submit a classroom image. The recognition system will compare detected faces with the registered student data.</p><div class="teacher-actions"><a class="btn" href="{{ url_for('upload_attendance') }}">Upload classroom photo →</a><a class="btn btn-secondary" href="{{ url_for('report') }}">View reports</a></div></section>
+  </main>
+</div>
+{% endblock %}

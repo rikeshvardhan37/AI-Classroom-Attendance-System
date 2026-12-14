@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Welcome | Classroom AI{% endblock %}
+{% block content %}
+<main class="page">
+  <section class="portal-intro">
+    <div class="eyebrow">Smart campus • Simple attendance</div>
+    <h1 class="page-title">Attendance, made effortless.</h1>
+    <p class="muted">A centralized classroom attendance workspace powered by facial recognition. Choose your portal to continue.</p>
+  </section>
+  <section class="portal-grid">
+    <article class="portal-card"><div class="portal-icon">♙</div><h2>Administrator</h2><p>Manage student records, teacher accounts, face data and institution-wide attendance reports.</p><a class="btn btn-block" href="{{ url_for('admin_login') }}">Continue as Admin <span>→</span></a></article>
+    <article class="portal-card"><div class="portal-icon">▣</div><h2>Teacher</h2><p>Upload classroom photographs, process attendance and review results for your assigned class.</p><a class="btn btn-secondary btn-block" href="{{ url_for('teacher_login') }}">Continue as Teacher <span>→</span></a></article>
+  </section>
+  <p class="footer-note" style="text-align:center">Authorized users only. Access and attendance records are protected by role-based login.<br><a href="{{ url_for('setup_admin') }}" style="color:#3977f6;font-weight:700">First-time setup: create the initial administrator</a></p>
+</main>
+{% endblock %}

@@ -1,0 +1,34 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.log
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Private database and face data
+*.db
+*.sqlite
+*.sqlite3
+*.pkl
+
+# Private photographs
+static/student_photos/
+classroom_photos/
+
+# Secrets
+.env
+.env.*
+
+# IDE and system files
+.vscode/
+.idea/
+.DS_Store
+
+# Private application data
+instance/flask_secret_key
+student_data/photos/
+student_data/students.csv

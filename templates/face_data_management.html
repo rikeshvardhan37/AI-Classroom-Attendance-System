@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Face Data Management | Classroom AI{% endblock %}
+{% block content %}
+<style>
+.face-page{max-width:1180px;margin:30px auto;padding:0 22px;color:var(--text,#172033)}
+.face-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.face-head h1{margin:4px 0 8px;font-size:28px}
+.face-muted{color:var(--muted,#64748b)}
+.face-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}
+.face-stat,.face-panel{background:var(--card,#fff);border:1px solid var(--border,#e2e8f0);border-radius:14px;padding:18px}
+.face-stat strong{display:block;font-size:27px;margin-top:7px}
+.face-table-wrap{overflow-x:auto}
+.face-table{width:100%;border-collapse:collapse;min-width:680px}
+.face-table th,.face-table td{padding:13px 12px;text-align:left;border-bottom:1px solid var(--border,#e2e8f0)}
+.face-table th{font-size:12px;text-transform:uppercase;color:var(--muted,#64748b)}
+.face-status{font-weight:600}
+.face-ok{color:#15803d}.face-missing{color:#b45309}
+.face-actions{display:flex;gap:8px;flex-wrap:wrap}
+.face-btn{border:0;border-radius:8px;padding:9px 12px;cursor:pointer;font-weight:600;background:#1d4ed8;color:#fff}
+.face-btn.secondary{background:#475569}.face-btn.danger{background:#b91c1c}
+.face-alert{padding:12px 14px;border-radius:9px;margin:14px 0;background:#eff6ff;color:#1e40af}
+.face-alert.success{background:#ecfdf5;color:#166534}.face-alert.error{background:#fef2f2;color:#991b1b}.face-alert.warning{background:#fffbeb;color:#92400e}
+@media(max-width:700px){.face-stats{grid-template-columns:1fr}.face-page{padding:0 14px}}
+</style>
+<div class="face-page">
+  <div class="face-head">
+    <div>
+      <div class="face-muted">ADMINISTRATION</div>
+      <h1>Face Data Management</h1>
+      <p class="face-muted">Check and maintain the facial encodings used to recognize registered students.</p>
+    </div>
+    <a class="btn btn-secondary" href="{{ url_for('admin_dashboard') }}">Back to dashboard</a>
+  </div>
+
+  {% if message %}
+    <div class="face-alert {{ message_type }}">{{ message }}</div>
+  {% endif %}
+
+  <section class="face-stats">
+    <div class="face-stat"><span class="face-muted">Registered students</span><strong>{{ total_students }}</strong></div>
+    <div class="face-stat"><span class="face-muted">Encodings available</span><strong>{{ encoded_count }}</strong></div>
+    <div class="face-stat"><span class="face-muted">Missing encodings</span><strong>{{ missing_count }}</strong></div>
+  </section>
+
+  <section class="face-panel">
+    <h2>Student face records</h2>
+    <p class="face-muted">Regenerating an encoding uses the student's saved registration photo. Deleting an encoding does not delete the student record or attendance history.</p>
+    <div class="face-actions" style="margin:16px 0">
+      <form method="POST" onsubmit="return confirm('Regenerate face encodings for all students with available registration photos? This may take some time.');">
+        <input type="hidden" name="action" value="regenerate">
+        <button class="face-btn" type="submit">Regenerate all encodings</button>
+      </form>
+    </div>
+    <div class="face-table-wrap">
+      <table class="face-table">
+        <thead><tr><th>Student</th><th>Department / Section</th><th>Photo</th><th>Encoding status</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for student in students %}
+          <tr>
+            <td><strong>{{ student.name }}</strong><br><small class="face-muted">{{ student.student_id }}</small></td>
+            <td>{{ student.department }} / {{ student.section }}</td>
+            <td>{% if student.has_photo %}<span class="face-ok">Available</span>{% else %}<span class="face-missing">Missing</span>{% endif %}</td>
+            <td>{% if student.has_encoding %}<span class="face-status face-ok">Encoding generated</span>{% else %}<span class="face-status face-missing">Encoding missing</span>{% endif %}</td>
+            <td>
+              <div class="face-actions">
+                <form method="POST" onsubmit="return confirm('Regenerate the face encoding for this student?');">
+                  <input type="hidden" name="action" value="regenerate">
+                  <input type="hidden" name="student_id" value="{{ student.student_id }}">
+                  <button class="face-btn" type="submit">Regenerate</button>
+                </form>
+                {% if student.has_encoding %}
+                <form method="POST" onsubmit="return confirm('Delete only this face encoding? Student details and attendance history will remain.');">
+                  <input type="hidden" name="action" value="delete">
+                  <input type="hidden" name="student_id" value="{{ student.student_id }}">
+                  <button class="face-btn danger" type="submit">Delete encoding</button>
+                </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5">No students are registered yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

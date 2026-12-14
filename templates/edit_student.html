@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Edit Student | Classroom AI{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="eyebrow">STUDENT MANAGEMENT</div>
+  <h1 class="page-title">Edit student details</h1>
+  <p class="muted">Update the student's profile. Uploading a new photo will also regenerate their FaceNet512 embedding. Student details are saved only if photo processing succeeds.</p>
+  <form class="edit-student-card" method="POST" enctype="multipart/form-data">
+    <div class="field"><label>Student ID</label><input value="{{ student['student_id'] }}" disabled><small class="form-hint">Student ID is fixed to preserve attendance history.</small></div>
+    <div class="field"><label for="name">Student name</label><input id="name" name="name" value="{{ student['name'] }}" required></div>
+    <div class="field"><label for="department">Department</label><input id="department" name="department" value="{{ student['department'] }}" required></div>
+    <div class="field"><label for="section">Section</label><input id="section" name="section" value="{{ student['section'] }}" required></div>
+    <div class="field"><label for="photo">Replace student photo (optional)</label><input id="photo" name="photo" type="file" accept=".jpg,.jpeg,.png"><small class="form-hint">Use a clear photo showing one face. Existing photo and encoding remain unchanged if the new photo cannot be processed.</small></div>
+    <div class="edit-actions"><button class="btn" type="submit">Save changes</button><a class="btn btn-secondary" href="{{ url_for('students') }}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

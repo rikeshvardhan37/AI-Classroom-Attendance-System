@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}System Settings | Classroom AI{% endblock %}
+{% block content %}
+<style>
+.settings-shell{max-width:1050px;margin:28px auto;padding:0 22px 42px}
+.settings-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.settings-top h1{margin:4px 0 8px;font-size:30px}
+.settings-top p{margin:0;color:var(--muted,#64748b)}
+.settings-back{display:inline-block;text-decoration:none;padding:10px 15px;border:1px solid #dbe2ea;border-radius:10px;color:inherit}
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.settings-card{background:var(--card,#fff);border:1px solid var(--border,#e2e8f0);border-radius:16px;padding:22px;box-shadow:0 8px 24px rgba(15,23,42,.04)}
+.settings-card h2{font-size:18px;margin:0 0 6px}
+.settings-card .hint{font-size:13px;color:var(--muted,#64748b);margin:0 0 18px;line-height:1.5}
+.settings-field{margin:0 0 15px}
+.settings-field label{display:block;font-weight:600;font-size:13px;margin-bottom:7px}
+.settings-field input{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:9px;background:transparent;color:inherit;font:inherit}
+.settings-field small{display:block;color:var(--muted,#64748b);font-size:12px;margin-top:5px}
+.settings-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:20px}
+.settings-save{border:0;border-radius:10px;padding:12px 18px;background:#1d4ed8;color:white;font-weight:700;cursor:pointer}
+.backup-card{margin-top:18px}
+.backup-link{display:inline-block;text-decoration:none;background:#0f172a;color:white;padding:11px 16px;border-radius:10px;font-weight:600}
+.settings-note{font-size:13px;color:var(--muted,#64748b);margin-top:12px;line-height:1.5}
+@media(max-width:720px){.settings-grid{grid-template-columns:1fr}.settings-shell{padding:0 14px 30px}}
+</style>
+
+<div class="settings-shell">
+  <div class="settings-top">
+    <div>
+      <div class="eyebrow">ADMINISTRATION</div>
+      <h1>System settings</h1>
+      <p>Manage the basic configuration of your classroom attendance application.</p>
+    </div>
+    <a class="settings-back" href="{{ url_for('admin_dashboard') }}">← Back to dashboard</a>
+  </div>
+
+  <form method="POST">
+    <div class="settings-grid">
+      <section class="settings-card">
+        <h2>Institution details</h2>
+        <p class="hint">These details identify the institution using this application.</p>
+        <div class="settings-field">
+          <label for="college_name">College / institution name</label>
+          <input id="college_name" name="college_name" value="{{ settings.college_name }}" required maxlength="120">
+        </div>
+        <div class="settings-field">
+          <label for="college_email">Contact email</label>
+          <input id="college_email" name="college_email" type="email" value="{{ settings.college_email }}" maxlength="120">
+        </div>
+        <div class="settings-field">
+          <label for="college_phone">Contact phone</label>
+          <input id="college_phone" name="college_phone" type="tel" value="{{ settings.college_phone }}" maxlength="30">
+        </div>
+      </section>
+
+      <section class="settings-card">
+        <h2>Attendance timing</h2>
+        <p class="hint">The afternoon start time decides whether an uploaded classroom photo belongs to the morning or afternoon session.</p>
+        <div class="settings-field">
+          <label for="morning_start">Morning session start</label>
+          <input id="morning_start" name="morning_start" type="time" value="{{ settings.morning_start }}" required>
+        </div>
+        <div class="settings-field">
+          <label for="afternoon_start">Afternoon session start</label>
+          <input id="afternoon_start" name="afternoon_start" type="time" value="{{ settings.afternoon_start }}" required>
+          <small>Before this time = morning; at or after this time = afternoon.</small>
+        </div>
+      </section>
+
+      <section class="settings-card">
+        <h2>Attendance rules</h2>
+        <p class="hint">Set the minimum attendance percentage used as the target in attendance analytics.</p>
+        <div class="settings-field">
+          <label for="minimum_attendance">Minimum attendance percentage</label>
+          <input id="minimum_attendance" name="minimum_attendance" type="number" min="1" max="100" step="1" value="{{ settings.minimum_attendance }}" required>
+          <small>Default: 75%. Students below this target appear in the low-attendance list.</small>
+        </div>
+      </section>
+
+      <section class="settings-card">
+        <h2>Face recognition</h2>
+        <p class="hint">Controls how close a detected face must be to a registered face embedding to be accepted as a match.</p>
+        <div class="settings-field">
+          <label for="face_threshold">Face matching threshold</label>
+          <input id="face_threshold" name="face_threshold" type="number" min="0.05" max="0.80" step="0.01" value="{{ settings.face_threshold }}" required>
+          <small>Default: 0.30. Lower values are stricter; higher values may accept more uncertain matches. Test carefully before changing.</small>
+        </div>
+      </section>
+    </div>
+
+    <div class="settings-actions">
+      <button class="settings-save" type="submit">Save settings</button>
+      <a class="settings-back" href="{{ url_for('admin_dashboard') }}">Cancel</a>
+    </div>
+  </form>
+
+  <section class="settings-card backup-card">
+    <h2>Database backup</h2>
+    <p class="hint">Download a snapshot of the current SQLite database, including student records, teacher accounts, attendance history and saved system settings.</p>
+    <a class="backup-link" href="{{ url_for('download_database_backup') }}">Download database backup</a>
+    <p class="settings-note">This downloads a copy and does not modify your live database.</p>
+  </section>
+</div>
+{% endblock %}
